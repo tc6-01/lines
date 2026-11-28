@@ -9,7 +9,7 @@
 1. 检出这个仓库，在 Orca 打开它，并从仓库根目录新建 Codex 聊天。工作区里的 [Lines Skill](.agents/skills/lines/SKILL.md) 提供路由说明。
 2. 在 Orca 的 Bots 里启用一个名为「Lines 构建诊断实测」的 Codex Bot。职责填写「只处理带 LINES_ORCA_TEST 的本机只读样例，执行交接消息里的 Lines 命令，按原聊天答复和 Worker 完成回执继续」。已有同名 Bot 可以复用。
 3. 说「用项目样例查一下这周构建为什么比上周慢，排除手动重跑」。省略重跑口径时，在同一个聊天回答口径问题。每个测试聊天保留一条样例 Line，比较新一轮时新开聊天。
-4. 从 Orca 的插件设置安装 Lines 观察面板，也可在终端运行 `orca plugin install tc6-01/lines`，按 Orca 的提示确认访问。面板通过 `workspace:read` 识别当前工作区，再用按需启动的 Node Worker 只读查询项目的 `.lines/state.sqlite`。选择右侧栏的 **Lines** 后可手动刷新。
+4. 从 Orca 的插件设置安装 Lines 观察面板，也可运行 `orca plugin install tc6-01/lines`。如果 Orca 拉取 GitHub 超时，运行 `orca plugin install /path/to/clean-checkout`，传入还未生成样例状态的检出目录。按 Orca 的提示确认访问，再打开右侧栏的 **Lines**。面板通过 `workspace:read` 定位当前工作区，用按需启动的 Node Worker 只读查询项目的 `.lines/state.sqlite`。
 
 面板里的 Worker 与原聊天引用用于定位。原生 Worker 记录可在该 Bot 聊天的 Orca 后台任务里按 Line ID 找到。记录已释放时，也可用 `orca orchestration worker-read --dispatch <Worker ID>` 读 Orca 保留的输出。
 
