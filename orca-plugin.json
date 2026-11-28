@@ -1,0 +1,23 @@
+{
+  "manifestVersion": 2,
+  "id": "lines",
+  "publisher": "tc6-01",
+  "name": "Lines",
+  "description": "在 Orca 聊天里交任务，在侧栏查看构建诊断的进度和证据。",
+  "version": "0.1.0",
+  "license": "MIT",
+  "engines": { "orca": ">=1.4.280" },
+  "execution": "trusted-worker",
+  "pluginApi": 1,
+  "main": "src/worker.ts",
+  "capabilities": [{ "kind": "workspace:read" }],
+  "contributes": {
+    "panels": [{
+      "id": "lines",
+      "title": "Lines",
+      "icon": "blocks",
+      "entry": "src/panel.tsx",
+      "ui": "components"
+    }]
+  }
+}
