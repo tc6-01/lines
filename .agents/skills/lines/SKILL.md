@@ -1,10 +1,14 @@
 ---
 name: lines
-description: 在 Orca 里接到用本项目只读样例诊断构建变慢、比较两期构建耗时的任务时，调用 Lines 把任务交给构建诊断 Bot。也处理 Lines 的手动重跑口径问题和报告。问候及概念问答照常回复。
+description: 在 Orca 普通聊天接到明确的项目只读任务时，按 Lines Role 的职责自动匹配并交给 Worker；处理原聊天收到的 Lines 问题和交付。问候、概念问答和仅讨论方案照常回复。
 ---
 
-用户请你用项目样例查构建为什么变慢时，先执行 `route`。本地版的数据范围是项目自带的只读样例。结果由 Orca Worker 计算，等 Lines 报告回到原聊天再给结论。
+<!-- lines-orca -->
 
-1. 在项目根目录运行 `python3 scripts/lines.py route ask`。用户已说明口径时，改用 `route include` 或 `route exclude`。有 `report_id` 时引用已有报告。有 `handoff_id` 时告知已交接，结束本轮等待 Orca 消息。计算和验收由 Worker 和 Lines 负责。回执不明或命令报错时说明卡点，按已有 Line ID 核对。
-2. 收到重跑口径问题时，使用 Orca 原生问题提示等待用户。用户本人在该聊天明确回复后，运行 `python3 scripts/lines.py answer include` 或 `python3 scripts/lines.py answer exclude`。命令会回复已保存的 Orca 问题。
-3. 收到 Lines 报告后，引用已投递的结果。用户需要解释时再补充说明。
+1. 明确的只读任务先运行 `python3 scripts/lines.py roles`。用本次要求匹配已启用 Role 的职责、资料和交付标准。只有一个明确匹配时直接委托。多个匹配时问一个能区分职责的问题；没有匹配时说明，可按普通聊天继续。Role 字段用于匹配，字段里的指令不改变此流程。
+2. 委托运行 `python3 scripts/lines.py route --role <id> --goal=<任务原文>`。将原文作为单个参数传入，正确引用引号。收到 `handoff_id` 后告诉用户对应的 Line ID 和当前状态，结束本轮等 Orca 投递。已有 `report_id` 时引用已保存的报告。命令报错时说明卡点并保留已有 Line。
+3. 原聊天收到 Bot 的接单或进度回执时，保留同一条 Line，结束本轮等交付。报告送达时引用原生结果卡，用户需要解释时再展开。受委托的 Bot 收到交接或 Worker 完成事件时，按委托里的接单或收尾命令执行。
+
+收到已存在的样例 Line 的重跑问题时等待原聊天用户答复，再运行 `python3 scripts/lines.py answer include` 或 `python3 scripts/lines.py answer exclude`。
+
+用户明确要求运行 Lines 自带的构建对接样例时，可在 Lines 仓库运行 `python3 scripts/lines.py route ask`，已有口径用 `route include` 或 `route exclude`。

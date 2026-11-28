@@ -1,19 +1,21 @@
 # Lines for Orca
 
-在 Orca 的普通 Codex 聊天里交任务。Lines 会匹配构建诊断 Bot，让一个 Worker 比较两期样例日志，再把结果送回原聊天。在 Orca 右侧栏的 **Lines** 查看进度和报告。
+在 Orca 普通 Codex 聊天里交任务。Lines 会按任务匹配已启用的 Role，把任务交给该 Role 的 Bot 和 Worker，再把结果送回原聊天。在 Orca 右侧栏的 **Lines** 管理 Role，查看 Line 的执行、证据和交付。
 
-首版用仓库自带的合成日志。需要 Orca 桌面版 1.4.280 或以上、本地 Codex 聊天和 Python 3.9 或以上。
+本地版支持使用项目内明确列出的 UTF-8 文本资料完成只读任务。需要 Orca 桌面版 1.4.280 或以上、本地 Codex 聊天和 Python 3.9 或以上。
 
 ## 开始使用
 
-1. 检出这个仓库，在 Orca 打开它，并从仓库根目录新建 Codex 聊天。工作区里的 [Lines Skill](.agents/skills/lines/SKILL.md) 提供路由说明。
-2. 在 Orca 的 Bots 里启用一个名为「Lines 构建诊断实测」的 Codex Bot。职责填写「只处理带 LINES_ORCA_TEST 的本机只读样例，执行交接消息里的 Lines 命令，按原聊天答复和 Worker 完成回执继续」。已有同名 Bot 可以复用。
-3. 说「用项目样例查一下这周构建为什么比上周慢，排除手动重跑」。省略重跑口径时，在同一个聊天回答口径问题。每个测试聊天保留一条样例 Line，比较新一轮时新开聊天。
-4. 从 Orca 的插件设置安装 Lines 观察面板，也可运行 `orca plugin install tc6-01/lines`。如果 Orca 拉取 GitHub 超时，运行 `orca plugin install /path/to/clean-checkout`，传入还未生成样例状态的检出目录。按 Orca 的提示确认访问，再打开右侧栏的 **Lines**。面板通过 `workspace:read` 定位当前工作区，用按需启动的 Node Worker 只读查询项目的 `.lines/state.sqlite`。
+1. 检出这个仓库，在 Orca 的插件设置中安装 Lines，或运行 `orca plugin install tc6-01/lines`。如果 Orca 拉取 GitHub 超时，从干净检出目录安装。Lines 仓库自带 [项目 Skill](.agents/skills/lines/SKILL.md)。要在其他本地工作区使用，从检出目录运行 `python3 scripts/lines.py --project /path/to/project setup`，然后从那个工作区新开普通 Codex 聊天。
+2. 在 **Lines → Role 管理** 新建或编辑 Role。填写名称、职责、只读资料和交付标准，并输入已有的 Orca Codex Bot 名称。该 Bot 应能处理 `LINES_HANDOFF`，执行委托里的接单命令，等 Worker 完成后执行收尾命令。
+3. 在普通 Orca 聊天里说出任务。有唯一匹配的 Role 时自动交接，目标不明确时先问清楚。试跑时可配「会议纪要整理」，资料填 `fixtures/meeting-notes.md`，然后说「把项目例会纪要里的行动项按负责人和截止时间列一下，未定事项单列，附上原文依据」。
+4. 在 **Line 执行** 查看任务步骤、已核对的原文、Worker 按交付标准的逐项自检和投递回执。在 **Worker** 可按 Line 找到 Orca 原生记录引用。
 
-面板里的 Worker 与原聊天引用用于定位。原生 Worker 记录可在该 Bot 聊天的 Orca 后台任务里按 Line ID 找到。记录已释放时，也可用 `orca orchestration worker-read --dispatch <Worker ID>` 读 Orca 保留的输出。
+构建诊断是仓库自带的独立对接样例，保留固定统计夹具、旧记录和原聊天补答。要试跑，在 Lines 仓库中明确要求运行构建样例。该样例沿用名为「Lines 构建诊断实测」的 Bot 和 `LINES_ORCA_TEST` 标记。
 
-卸载观察面板可使用 Orca 的插件管理。项目状态与 Orca 聊天历史各自保留。需要清除本地样例状态时，先等运行结束，再删除本项目的 `.lines/`。删除项目配置中的 Lines MCP 项可移除选装工具。
+面板使用 `workspace:read` 识别当前工作区，在该工作区的 `.lines/roles.json` 保存 Role，并只读打开 `.lines/state.sqlite`。本地执行请使用受信任的工作区和可用于该任务的资料。卸载面板通过 Orca 插件管理，项目状态与聊天历史各自保留。
+
+从 Bot 聊天打开 Orca 后台任务可查看 Worker。已释放的 Worker 也可用 `orca orchestration worker-read --dispatch <Worker ID>` 查看。
 
 ## 可选 MCP
 
